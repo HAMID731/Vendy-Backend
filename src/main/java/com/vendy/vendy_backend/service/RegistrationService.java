@@ -68,7 +68,7 @@ public class RegistrationService {
         if (request.getPassword() == null || request.getPassword().isBlank()) {
             throw new IllegalArgumentException("Password is required");
         }
-        if (request.getConfirmPassword() != null && !request.getPassword().equals(request.getConfirmPassword())) {
+        if (request.getConfirmPassword() == null || !request.getPassword().equals(request.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not match");
         }
 
@@ -85,9 +85,12 @@ public class RegistrationService {
 
     private User buildBaseUser(RegisterRequest request, AccountType accountType) {
         LocalDateTime now = LocalDateTime.now();
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        String normalizedPhone = request.getPhoneNumber().trim();
+
         User user = new User();
-        user.setEmail(request.getEmail().trim().toLowerCase());
-        user.setPhoneNumber(request.getPhoneNumber().trim());
+        user.setEmail(normalizedEmail);
+        user.setPhoneNumber(normalizedPhone);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setAccountType(accountType);
         user.setAccountStatus(AccountStatus.PENDING_VERIFICATION);
