@@ -21,9 +21,12 @@ public class PaymentRequestRecord {
     private String id;
 
     private String requesterId;
+    private AccountType accountType;
+    private String requesterDisplayName;
     private String recipientPhone;
     private BigDecimal amount;
     private String description;
+    private String invoiceReference;
     private PaymentRequestStatus status;
     private LocalDateTime createdAt;
 }

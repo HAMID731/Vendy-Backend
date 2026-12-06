@@ -1,4 +1,3 @@
-
 package com.vendy.vendy_backend.exception;
 
 import org.springframework.http.HttpStatus;
@@ -15,38 +14,27 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, Object>> handleIllegalArgument(
-            IllegalArgumentException ex) {
-
+    public ResponseEntity handleIllegalArgument(IllegalArgumentException ex) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
-
-        return ResponseEntity.status(status)
-                .body(errorBody(status, ex.getMessage()));
+        return ResponseEntity.status(status).body(buildBody(status, ex.getMessage()));
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, Object>> handleResponseStatus(
-            ResponseStatusException ex) {
-
-        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
-
-        String message = ex.getReason() != null
-                ? ex.getReason()
-                : status.getReasonPhrase();
-
-        return ResponseEntity.status(status)
-                .body(errorBody(status, message));
+    public ResponseEntity handleResponseStatus(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        if (status == null) {
+            status = HttpStatus.INTERNAL_SERVER_ERROR;
+        }
+        String message = ex.getReason() != null ? ex.getReason() : status.getReasonPhrase();
+        return ResponseEntity.status(status).body(buildBody(status, message));
     }
 
-    private Map<String, Object> errorBody(HttpStatus status, String message) {
-
-        Map<String, Object> body = new LinkedHashMap<>();
-
+    private Map buildBody(HttpStatus status, String message) {
+        Map body = new LinkedHashMap();
         body.put("timestamp", Instant.now().toString());
         body.put("status", status.value());
         body.put("error", status.getReasonPhrase());
         body.put("message", message);
-
         return body;
     }
 }

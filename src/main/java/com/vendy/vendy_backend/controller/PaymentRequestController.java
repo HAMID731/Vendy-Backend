@@ -29,9 +29,8 @@ public class PaymentRequestController {
             @RequestHeader("X-User-Id") String userId,
             @RequestBody PaymentRequest request
     ) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(paymentRequestService.createPaymentRequest(userId, request));
+        PaymentRequestResponse created = paymentRequestService.createPaymentRequest(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @GetMapping

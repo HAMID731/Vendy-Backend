@@ -6,7 +6,8 @@ import java.math.BigDecimal;
 
 @Data
 public class PaymentRequest {
-    private BigDecimal amount;
     private String recipientPhone;
+    private BigDecimal amount;
     private String description;
+    private String invoiceReference;
 }
