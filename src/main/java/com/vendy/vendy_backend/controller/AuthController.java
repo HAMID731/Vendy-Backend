@@ -1,21 +1,17 @@
 package com.vendy.vendy_backend.controller;
 
-import com.vendy.vendy_backend.dto.request.AcceptTermsRequest;
-import com.vendy.vendy_backend.dto.request.LoginRequest;
-import com.vendy.vendy_backend.dto.request.RegisterRequest;
-import com.vendy.vendy_backend.dto.request.VerifyEmailRequest;
+import com.vendy.vendy_backend.dto.request.*;
 import com.vendy.vendy_backend.dto.response.LoginResponse;
+import com.vendy.vendy_backend.dto.response.MessageResponse;
 import com.vendy.vendy_backend.dto.response.RegisterResponse;
 import com.vendy.vendy_backend.service.AuthService;
+import com.vendy.vendy_backend.service.PasswordResetService;
 import com.vendy.vendy_backend.service.RegistrationService;
 import com.vendy.vendy_backend.service.VerificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -25,6 +21,7 @@ public class AuthController {
     private final RegistrationService registrationService;
     private final VerificationService verificationService;
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
 
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@RequestBody RegisterRequest request) {
@@ -60,5 +57,20 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<MessageResponse> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.ok(passwordResetService.initiateForgotPassword(request));
+    }
+
+    @PostMapping("/verify-reset-otp")
+    public ResponseEntity<MessageResponse> verifyResetOtp(@RequestParam String email, @RequestParam String code) {
+        return ResponseEntity.ok(passwordResetService.verifyResetOtp(email, code));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<MessageResponse> resetPassword(@RequestBody ResetPasswordRequest request) {
+        return ResponseEntity.ok(passwordResetService.resetPassword(request));
     }
 }
